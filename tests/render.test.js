@@ -375,6 +375,10 @@ test('[真实数据] 当天已有赛程时不出现「待公布」,徽章改写�
   const todayDay = (data.days || []).find(x => x.date === todayKey);
   // 数据窗口推进、今天没有赛程时本守卫休眠
   if (!todayDay || !(todayDay.schedule || []).length) return;
+  // 今天已有确定性对阵(matches)时渲染的是比赛卡片,本就不产 pending 徽章,守卫休眠。
+  // 2026-12-09 WTT香港总决赛开赛日实证:12/09 有6场matches+2条schedule,当天走比赛卡
+  // 分支、无「📺 今天赛程」占位徽章,旧断言误报(与 43a0476 同类过时守卫)。
+  if ((todayDay.matches || []).length) return;
 
   const ctx = api.prepareCtx(data);
   const all = api.buildAbove(ctx, data) + api.buildBelow(ctx, data);
